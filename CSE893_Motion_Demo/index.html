@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101118">
+  <title>Motion Lab · CSE 893</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <script defer src="assets/examples.js"></script>
+  <script defer src="assets/dashboard.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./"><span class="brand-icon" aria-hidden="true">∿</span>Motion Lab</a>
+      <nav aria-label="Pages">
+        <button type="button" id="show-replay" class="nav-button active" aria-current="page">Activity replay</button>
+        <button type="button" id="show-results" class="nav-button">Model results</button>
+      </nav>
+      <button id="fullscreen" class="utility" type="button">⛶ <span>Full screen</span></button>
+    </div>
+  </header>
+  <main>
+    <section id="replay" aria-labelledby="replay-title">
+      <div class="heading">
+        <div>
+          <p class="kicker">CSE 893 / MOBILE SENSING</p>
+          <h1 id="replay-title">Activity recognition</h1>
+          <p>See what your phone’s accelerometer can tell you about how you move.</p>
+        </div>
+        <button id="export" type="button" class="utility">↓ <span>Export predictions</span></button>
+      </div>
+      <div class="layout">
+        <aside class="controls">
+          <section class="panel settings" aria-labelledby="source-title">
+            <h2 id="source-title">Recording</h2>
+            <div class="choices" role="group" aria-label="Example recordings">
+              <button type="button" data-source="pocket" aria-pressed="true"><b>Trouser pocket</b><span>Walk · Stairs · Stationary</span></button>
+              <button type="button" data-source="wrist" aria-pressed="false"><b>Fixed wrist</b><span>Walk · Stairs · Stationary</span></button>
+              <button type="button" data-source="arm" aria-pressed="false"><b>Arm mount</b><span>Walk · Stairs · Stationary</span></button>
+            </div>
+            <label for="file" class="upload" id="upload-label">
+              <strong>↑ &nbsp; Upload a recording</strong>
+              <span>phyphox CSV or ZIP · up to 8 MB</span>
+              <input type="file" id="file" accept=".csv,.zip">
+            </label>
+            <div id="upload-status" role="status"></div>
+          </section>
+          <section class="panel settings" aria-labelledby="model-title">
+            <h2 id="model-title">Model</h2>
+            <label class="sr-only" for="model">Which model makes the predictions</label>
+            <select id="model">
+              <option value="carry_universal">Expanded placement model</option>
+              <option value="guarded_universal">Original universal model</option>
+              <option value="wrist_expert">Wrist specialist</option>
+            </select>
+            <p class="hint" id="model-hint">Trained with bag, handheld and pocket recordings.</p>
+            <label class="toggle"><input id="reference" type="checkbox" checked> Show reference labels</label>
+          </section>
+        </aside>
+        <div class="workspace">
+          <article class="panel recording" aria-label="Recording charts">
+            <div class="recording-heading">
+              <div>
+                <h2 id="recording-title">Trouser pocket</h2>
+                <a id="recording-source" class="source" target="_blank" rel="noopener noreferrer"></a>
+              </div>
+              <div class="recording-meta"><span id="rate"></span><span id="windows-count"></span></div>
+            </div>
+            <div class="playback">
+              <button id="play" type="button" class="play" aria-label="Play recording">▶</button>
+              <output id="playtime" for="seek">0:00 / 0:00</output>
+              <input id="seek" type="range" min="0" max="60" step="0.02" value="0" aria-label="Recording time">
+              <label class="sr-only" for="speed">Playback speed</label>
+              <select id="speed">
+                <option value="1">1×</option><option value="2" selected>2×</option>
+                <option value="4">4×</option><option value="8">8×</option>
+              </select>
+            </div>
+            <div class="charts">
+              <div class="chart-heading"><h3>Acceleration</h3><div class="legend"><span class="axis-x">x</span><span class="axis-y">y</span><span class="axis-z">z</span></div></div>
+              <canvas id="signal" role="img" aria-label="Three-axis acceleration and current playback time"></canvas>
+              <div class="chart-heading timeline-heading"><h3>Activity timeline</h3><span>3 s windows · 1.5 s step</span></div>
+              <canvas id="timeline" role="img" aria-label="Model activity predictions and reference labels by time"></canvas>
+              <div id="activity-legend" class="legend activity-legend" aria-label="Activity colors"></div>
+            </div>
+          </article>
+          <div class="summaries">
+            <section class="panel summary">
+              <h2>At the playhead</h2>
+              <strong id="current-activity">Waiting for first window</strong>
+              <span id="current-detail">Move the playhead or start playback.</span>
+            </section>
+            <section class="panel summary">
+              <h2 id="agreement-title">Matches in this recording</h2>
+              <strong id="agreement">—</strong>
+              <span id="agreement-detail"></span>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="results" hidden aria-labelledby="results-title">
+      <div class="heading">
+        <div>
+          <p class="kicker">CSE 893 / MOBILE SENSING</p>
+          <h1 id="results-title">Model results</h1>
+          <p>Compare the same test windows before and after adding new carrying positions.</p>
+        </div>
+      </div>
+      <article class="panel results-panel">
+        <div class="results-heading"><h2>Accuracy by carrying position</h2>
+          <label for="dataset">Test dataset</label>
+          <select id="dataset"><option value="self_phone">Self Phone</option><option value="shl_preview">SHL Preview</option><option value="uniud">UNIUD</option><option value="pamap">PAMAP2</option></select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Placement</th><th scope="col">Participants</th><th scope="col">Original accuracy</th><th scope="col">Expanded accuracy</th><th scope="col">Change</th><th scope="col">Expanded macro-F1</th></tr></thead>
+            <tbody id="score-rows"></tbody>
+          </table>
+        </div>
+        <p class="hint" id="evaluation-note"></p>
+      </article>
+    </section>
+  </main>
+</body>
+</html>

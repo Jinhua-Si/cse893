@@ -1,0 +1,7 @@
+dataset,position,model,subject,windows,scored_classes,accuracy,macro_f1,recall_stationary,recall_walking,recall_cycling
+shl_preview,bag,guarded_universal,User1,600,stationary|walking,0.62,0.6918872575286679,1.0,0.24,
+shl_preview,bag,carry_universal,User1,600,stationary|walking,0.6433333333333333,0.7211367978930335,1.0,0.2866666666666667,
+shl_preview,bag,guarded_universal,User2,900,stationary|walking|cycling,0.75,0.7924488468569938,0.9533333333333334,0.4166666666666667,0.88
+shl_preview,bag,carry_universal,User2,900,stationary|walking|cycling,0.7544444444444445,0.802339110532761,0.97,0.4766666666666667,0.8166666666666667
+shl_preview,bag,guarded_universal,User3,600,stationary|walking,0.8216666666666667,0.8875207986688852,0.9766666666666667,0.6666666666666666,
+shl_preview,bag,carry_universal,User3,600,stationary|walking,0.86,0.9142202332000944,0.9833333333333333,0.7366666666666667,
